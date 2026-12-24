@@ -173,3 +173,12 @@ test_that("multcompLetters4 matches comparisons by term name and skips missing t
   expect_equal(res_int_sub$dose, res_int_full$dose)
   expect_equal(res_int_sub[["batch:dose"]], res_int_full[["batch:dose"]])
 })
+
+test_that("multcompLetters4 stops when no comparison matches a model term", {
+  fit <- aov(breaks ~ wool + tension, data = warpbreaks)
+  tk <- TukeyHSD(fit)
+  msg <- "named after a model term \\(wool, tension\\)"
+  expect_error(multcompLetters4(fit, tk$tension), msg)
+  other <- structure(list(other = tk$tension), class = "TukeyHSD")
+  expect_error(multcompLetters4(fit, other), msg)
+})

@@ -20,6 +20,10 @@ function (object, comp, ...) {
         )
       }
     }
+    if (length(ans) == 0L) {
+      stop("no element of 'comp' is named after a model term (",
+           paste(Terms, collapse = ", "), ")", call. = FALSE)
+    }
     lapply(ans, function(x) multcompLetters2(x$formula, x$p, data, ...))
 }
 
