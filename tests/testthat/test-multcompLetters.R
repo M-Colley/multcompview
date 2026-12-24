@@ -139,3 +139,46 @@ test_that("print.multcompLetters works and returns character vector", {
   expect_type(printed, "character")
   expect_named(printed)
 })
+
+test_that("multcompLetters4 matches comparisons by term name and skips missing terms", {
+  set.seed(11)
+  d <- expand.grid(batch = factor(1:3), dose = factor(1:3), rep = 1:6)
+  d$x <- runif(nrow(d))
+  d$y <- rnorm(nrow(d)) + 5 * (d$dose == "3")
+  fit <- aov(y ~ batch + dose, data = d)
+
+  res_full <- multcompLetters4(fit, TukeyHSD(fit))
+  res_reordered <- multcompLetters4(fit, TukeyHSD(fit, which = c("dose", "batch")))
+
+  expect_named(res_reordered, c("batch", "dose"))
+  expect_equal(res_reordered$batch, res_full$batch)
+  expect_equal(res_reordered$dose, res_full$dose)
+
+  res_subset <- multcompLetters4(fit, TukeyHSD(fit, "dose"))
+  expect_named(res_subset, "dose")
+  expect_equal(res_subset$dose, res_full$dose)
+
+  fit_cov <- aov(y ~ dose + x, data = d)
+  res_cov <- multcompLetters4(fit_cov, suppressWarnings(TukeyHSD(fit_cov)))
+  expect_named(res_cov, "dose")
+  expect_s3_class(res_cov$dose, "multcompLetters")
+
+  fit_int <- aov(y ~ batch * dose, data = d)
+  res_int_full <- multcompLetters4(fit_int, TukeyHSD(fit_int))
+  res_int_sub <- multcompLetters4(
+    fit_int,
+    TukeyHSD(fit_int, which = c("batch:dose", "dose"))
+  )
+  expect_named(res_int_sub, c("dose", "batch:dose"))
+  expect_equal(res_int_sub$dose, res_int_full$dose)
+  expect_equal(res_int_sub[["batch:dose"]], res_int_full[["batch:dose"]])
+})
+
+test_that("multcompLetters4 stops when no comparison matches a model term", {
+  fit <- aov(breaks ~ wool + tension, data = warpbreaks)
+  tk <- TukeyHSD(fit)
+  msg <- "named after a model term \\(wool, tension\\)"
+  expect_error(multcompLetters4(fit, tk$tension), msg)
+  other <- structure(list(other = tk$tension), class = "TukeyHSD")
+  expect_error(multcompLetters4(fit, other), msg)
+})
