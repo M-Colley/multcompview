@@ -186,13 +186,13 @@ function(formula, data, horizontal=TRUE,
 ##     display.
 ##
   Fn <- compFn
-  if(compFn=="TukeyHSD"){
+  if(identical(compFn, "TukeyHSD")){
     TukeyHSD. <- function(formula, data){
       TukeyHSD(aov(formula, data))[[1]][, "p adj"]
     }
     Fn <- "TukeyHSD."
   }
-  if (compFn == "kruskalmc"){
+  if (identical(compFn, "kruskalmc")){
     kruskalmc. <- function(formula, data){
       extract_p(pgirmess::kruskalmc(resp = formula, data = data))
     }
