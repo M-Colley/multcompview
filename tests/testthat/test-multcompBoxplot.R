@@ -10,6 +10,22 @@ test_that("multcompBoxplot runs without error", {
   )
 })
 
+test_that("multcompBoxplot works without fig or boxplot in plotList", {
+  pdf(NULL)
+  on.exit(dev.off())
+  ltrs <- list(fig = c(0.87, 0.97, 0.03, 0.98))
+  parts <- c("boxplot", "compFn", "multcompLetters")
+
+  res <- multcompBoxplot(breaks ~ tension, data = warpbreaks,
+    plotList = list(boxplot = list(las = 1), multcompLetters = ltrs))
+  expect_named(res, parts)
+  expect_equal(res$boxplot$names, c("L", "M", "H"))
+
+  res <- multcompBoxplot(breaks ~ tension, data = warpbreaks,
+    plotList = list(multcompLetters = ltrs))
+  expect_named(res, parts)
+})
+
 test_that("multcompBoxplot returns a list", {
   pdf(NULL)
   on.exit(dev.off())

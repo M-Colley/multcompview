@@ -135,6 +135,8 @@ function(formula, data, horizontal=TRUE,
 ##
 ## 1.  if(!horizontal)swap plotList$...$fig...
 ##
+  if(!("boxplot" %in% names(plotList)))
+    plotList <- c(list(boxplot=list()), plotList)
   n.mc <- length(plotList)
   if(!horizontal)
     for(i in 1:n.mc)
@@ -180,7 +182,7 @@ function(formula, data, horizontal=TRUE,
   plotNames <- names(plotList)
   names(out) <- c(plotNames[1], "compFn", plotNames[-1])
   out[[1]] <- bp
-  par(op)
+  if("fig" %in% names(plotList$boxplot)) par(op)
 ##
 ## 4.  Call "compFn" for the other portions of the
 ##     display.
