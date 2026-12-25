@@ -148,11 +148,11 @@ function(x,
   At <- function(x, lvls, d){
     N <- length(lvls)
     if(length(x)<=N)      
-      x <- t(outer(c(-0.4, 0, 0.4), x, "+"))
+      x <- t(outer(c(-0.4, 0, 0.4), c(x), "+"))
     else{
-      x <- apply(x, 2, sort)
+      x <- t(apply(x, 1, sort))
       if(length(x)<(3*N))
-        x <- cbind(x[, 1], mean(x, 2, mean),
+        x <- cbind(x[, 1], rowMeans(x),
                    x[, 2])
     }
     dimnames(x) <- list(lvls,
