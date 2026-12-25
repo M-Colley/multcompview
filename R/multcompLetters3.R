@@ -1,5 +1,8 @@
 "multcompLetters3" <- 
 function (z, y , x, data, ...) {
+  #Keep the rows and levels with an observed response
+  data <- as.data.frame(data)
+  data <- droplevels(data[!is.na(data[, y]), ])
   y.z  <- tapply(data[, y], data[, z], 
     function(x) do.call(mean, list(x=x)))
   oz <- order(y.z, decreasing= T )

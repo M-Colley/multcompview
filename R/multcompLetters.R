@@ -366,6 +366,9 @@ function(x, compare="<",
     #interaction and is not included in the data
     #per se
     fm <- strsplit(fm, ":", fixed = TRUE)
+    #Keep the rows and levels with an observed response
+    data <- as.data.frame(data)
+    data <- droplevels(data[!is.na(data[, fm[[1]]]), ])
     y.z  <- tapply(data[,fm[[1]]], data[,fm[[2]]], 
                    function(x) do.call(mean, list(x=x)))
     oz <- order(y.z, decreasing= T )
@@ -385,6 +388,9 @@ function(x, compare="<",
 #' letters
 "multcompLetters3" <- 
   function (z, y , x, data, ...) {
+    #Keep the rows and levels with an observed response
+    data <- as.data.frame(data)
+    data <- droplevels(data[!is.na(data[, y]), ])
     y.z  <- tapply(data[, y], data[, z], 
                    function(x) do.call(mean, list(x=x)))
     oz <- order(y.z, decreasing= T )

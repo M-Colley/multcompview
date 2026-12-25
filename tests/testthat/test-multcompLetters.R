@@ -140,6 +140,40 @@ test_that("print.multcompLetters works and returns character vector", {
   expect_named(printed)
 })
 
+test_that("multcompLetters2 and multcompLetters3 ignore missing responses", {
+  check <- function(d, expected) {
+    p <- TukeyHSD(aov(count ~ spray, data = d))$spray[, "p adj"]
+    expect_equal(multcompLetters2(count ~ spray, p, d)$Letters, expected)
+    expect_equal(multcompLetters3("spray", "count", p, d)$Letters, expected)
+  }
+  # spray F keeps the largest mean without its first count
+  d <- InsectSprays
+  d$count[d$spray == "F"][1] <- NA
+  check(d, c(F = "a", B = "a", A = "a", D = "b", E = "b", C = "b"))
+  # TukeyHSD() has no comparisons for a spray without any count
+  d$count[d$spray == "C"] <- NA
+  check(d, c(F = "a", B = "a", A = "a", D = "b", E = "b"))
+})
+
+test_that("multcompLetters2 and multcompLetters3 ignore levels without data", {
+  p <- TukeyHSD(aov(breaks ~ tension, data = warpbreaks))$tension[, "p adj"]
+  d <- warpbreaks
+  d$tension <- factor(d$tension, levels = c("H", "X", "M", "L"))
+  expected <- c(L = "a", M = "b", H = "b")
+  expect_equal(multcompLetters2(breaks ~ tension, p, d)$Letters, expected)
+  expect_equal(multcompLetters3("tension", "breaks", p, d)$Letters, expected)
+})
+
+test_that("multcompLetters2 and multcompLetters3 accept a tibble", {
+  skip_if_not_installed("tibble")
+  p <- TukeyHSD(aov(breaks ~ tension, data = warpbreaks))$tension[, "p adj"]
+  d <- tibble::as_tibble(warpbreaks)
+  d$tension <- factor(d$tension, levels = c("H", "M", "L"))
+  expected <- c(L = "a", M = "b", H = "b")
+  expect_equal(multcompLetters2(breaks ~ tension, p, d)$Letters, expected)
+  expect_equal(multcompLetters3("tension", "breaks", p, d)$Letters, expected)
+})
+
 test_that("multcompLetters4 matches comparisons by term name and skips missing terms", {
   set.seed(11)
   d <- expand.grid(batch = factor(1:3), dose = factor(1:3), rep = 1:6)

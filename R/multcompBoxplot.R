@@ -144,10 +144,11 @@ function(formula, data, horizontal=TRUE,
 ##
 ## 2.  Sort the levels of 'z' in the formula
 ##
+  data <- droplevels(as.data.frame(data))
   if(!is.null(sortFn) && (is.function(sortFn) ||
        ((!is.na(sortFn)) && is.character(sortFn)))){
     fm <- as.character(formula)
-    data <- data[, fm[-1]]
+    data <- droplevels(data[!is.na(data[, fm[2]]), fm[-1]])
     y.z <- tapply(data[, fm[2]], data[, fm[3]],
            function(x)do.call(sortFn, list(x=x)))
     oz <- order(y.z, decreasing=decreasing)
