@@ -188,7 +188,7 @@ function(formula, data, horizontal=TRUE,
   Fn <- compFn
   if(compFn=="TukeyHSD"){
     TukeyHSD. <- function(formula, data){
-      TukeyHSD(aov(formula, data))[[1]][, "p adj"]
+      extract_p(TukeyHSD(aov(formula, data)))[[1]]
     }
     Fn <- "TukeyHSD."
   }
